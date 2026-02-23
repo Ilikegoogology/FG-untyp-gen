@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Untypable Symbols Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+        }
+
+        .canvas-container {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 30px;
+            background: #f0f0f0;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        canvas {
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+        }
+
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .control-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        label {
+            font-weight: bold;
+            color: #333;
+            min-width: 120px;
+        }
+
+        input[type="number"],
+        select {
+            flex: 1;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        input[type="number"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        button {
+            flex: 1;
+            padding: 12px 20px;
+            font-size: 1.1em;
+            font-weight: bold;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        #generateButton {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        #generateButton:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        #generateButton:active {
+            transform: translateY(0);
+        }
+
+        #downloadButton {
+            background: #4CAF50;
+            color: white;
+        }
+
+        #downloadButton:hover {
+            background: #45a049;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(76, 175, 80, 0.4);
+        }
+
+        #copyButton {
+            background: #2196F3;
+            color: white;
+        }
+
+        #copyButton:hover {
+            background: #0b7dda;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(33, 150, 243, 0.4);
+        }
+
+        .info {
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 5px;
+            border-left: 4px solid #667eea;
+            color: #555;
+            font-size: 0.95em;
+        }
+
+        .preset-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .preset-btn {
+            padding: 10px;
+            background: #e0e0e0;
+            border: 2px solid #999;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .preset-btn:hover {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .preset-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎨 Untypable Symbols</h1>
+
+        <div class="canvas-container">
+            <canvas id="canvas" width="300" height="300"></canvas>
+        </div>
+
+        <div class="controls">
+            <div class="control-group">
+                <label for="pixelAmount">Pixels:</label>
+                <input type="number" id="pixelAmount" value="150" min="1" max="10000">
+            </div>
+
+            <div class="control-group">
+                <label for="blobMode">Blob Mode:</label>
+                <select id="blobMode">
+                    <option value="random">Random Scattered</option>
+                    <option value="cluster">Clustered</option>
+                    <option value="cellular">Cellular</option>
+                    <option value="perlin">Organic Pattern</option>
+                </select>
+            </div>
+
+            <div class="control-group">
+                <label for="colorMode">Color Mode:</label>
+                <select id="colorMode">
+                    <option value="blackwhite">Black & White</option>
+                    <option value="grayscale">Grayscale</option>
+                    <option value="color">Random Color</option>
+                    <option value="gradient">Gradient</option>
+                </select>
+            </div>
+
+            <label style="margin-top: 10px;">Quick Presets:</label>
+            <div class="preset-buttons">
+                <button class="preset-btn" data-pixels="50">50px</button>
+                <button class="preset-btn active" data-pixels="150">150px</button>
+                <button class="preset-btn" data-pixels="300">300px</button>
+                <button class="preset-btn" data-pixels="500">500px</button>
+                <button class="preset-btn" data-pixels="1000">1000px</button>
+                <button class="preset-btn" data-pixels="5000">5000px</button>
+            </div>
+        </div>
+
+        <div class="button-group">
+            <button id="generateButton">Generate Symbol</button>
+            <button id="downloadButton">Download</button>
+            <button id="copyButton">Copy as Data</button>
+        </div>
+
+        <div class="info">
+            <strong>💡 Tip:</strong> Each symbol is unique! Click Generate to create a new one, use presets for quick pixel counts, or download your favorite as a PNG image.
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        const generateButton = document.getElementById('generateButton');
+        const downloadButton = document.getElementById('downloadButton');
+        const copyButton = document.getElementById('copyButton');
+        const pixelAmountInput = document.getElementById('pixelAmount');
+        const blobModeSelect = document.getElementById('blobMode');
+        const colorModeSelect = document.getElementById('colorMode');
+        const presetButtons = document.querySelectorAll('.preset-btn');
+
+        presetButtons.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                presetButtons.forEach(b => b.classList.remove('active'));
+                e.target.classList.add('active');
+                pixelAmountInput.value = e.target.dataset.pixels;
+                generate();
+            });
+        });
+
+        function getRandomColor(mode) {
+            switch(mode) {
+                case 'blackwhite':
+                    return Math.random() > 0.5 ? 'black' : 'white';
+                case 'grayscale':
+                    const gray = Math.floor(Math.random() * 256);
+                    return `rgb(${gray}, ${gray}, ${gray})`;
+                case 'color':
+                    return `hsl(${Math.random() * 360}, 70%, 60%)`;
+                case 'gradient':
+                    const hue = Math.random() * 360;
+                    const lightness = Math.random() * 50 + 25;
+                    return `hsl(${hue}, 100%, ${lightness}%)`;
+                default:
+                    return 'black';
+            }
+        }
+
+        function generateRandomScattered(count, colorMode) {
+            for (let i = 0; i < count; i++) {
+                const x = Math.random() * canvas.width;
+                const y = Math.random() * canvas.height;
+                const size = Math.random() * 15 + 2;
+                ctx.fillStyle = getRandomColor(colorMode);
+                ctx.globalAlpha = Math.random() * 0.8 + 0.2;
+                ctx.beginPath();
+                ctx.arc(x, y, size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function generateClustered(count, colorMode) {
+            ctx.globalAlpha = 1;
+            const clusterCount = Math.floor(count / 50) + 1;
+            for (let c = 0; c < clusterCount; c++) {
+                const centerX = Math.random() * canvas.width;
+                const centerY = Math.random() * canvas.height;
+                const clusterSize = Math.floor(count / clusterCount);
+                for (let i = 0; i < clusterSize; i++) {
+                    const angle = Math.random() * Math.PI * 2;
+                    const distance = Math.random() * 80;
+                    const x = centerX + Math.cos(angle) * distance;
+                    const y = centerY + Math.sin(angle) * distance;
+                    const size = Math.random() * 10 + 1;
+                    ctx.fillStyle = getRandomColor(colorMode);
+                    ctx.globalAlpha = Math.random() * 0.7 + 0.3;
+                    ctx.beginPath();
+                    ctx.arc(x, y, size, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+        }
+
+        function generateCellular(count, colorMode) {
+            ctx.globalAlpha = 1;
+            const cellSize = 20;
+            const gridWidth = Math.ceil(canvas.width / cellSize);
+            const gridHeight = Math.ceil(canvas.height / cellSize);
+            const filledCells = new Set();
+            for (let i = 0; i < count; i++) {
+                const cellX = Math.floor(Math.random() * gridWidth);
+                const cellY = Math.floor(Math.random() * gridHeight);
+                filledCells.add(`${cellX},${cellY}`);
+            }
+            filledCells.forEach(cell => {
+                const [cellX, cellY] = cell.split(',').map(Number);
+                const x = cellX * cellSize + cellSize / 2;
+                const y = cellY * cellSize + cellSize / 2;
+                ctx.fillStyle = getRandomColor(colorMode);
+                ctx.globalAlpha = Math.random() * 0.6 + 0.4;
+                ctx.fillRect(cellX * cellSize + 2, cellY * cellSize + 2, cellSize - 4, cellSize - 4);
+            });
+        }
+
+        function generateOrganic(count, colorMode) {
+            ctx.globalAlpha = 0.6;
+            for (let i = 0; i < count; i++) {
+                const x = Math.random() * canvas.width;
+                const y = Math.random() * canvas.height;
+                const size = Math.random() * 25 + 3;
+                ctx.fillStyle = getRandomColor(colorMode);
+                ctx.beginPath();
+                ctx.arc(x, y, size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function generate() {
+            ctx.fillStyle = 'white';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.globalAlpha = 1;
+
+            const pixelAmount = parseInt(pixelAmountInput.value);
+            const blobMode = blobModeSelect.value;
+            const colorMode = colorModeSelect.value;
+
+            switch(blobMode) {
+                case 'random':
+                    generateRandomScattered(pixelAmount, colorMode);
+                    break;
+                case 'cluster':
+                    generateClustered(pixelAmount, colorMode);
+                    break;
+                case 'cellular':
+                    generateCellular(pixelAmount, colorMode);
+                    break;
+                case 'perlin':
+                    generateOrganic(pixelAmount, colorMode);
+                    break;
+            }
+        }
+
+        generateButton.addEventListener('click', generate);
+
+        downloadButton.addEventListener('click', () => {
+            const link = document.createElement('a');
+            link.href = canvas.toDataURL('image/png');
+            link.download = `untypable-symbol-${Date.now()}.png`;
+            link.click();
+        });
+
+        copyButton.addEventListener('click', () => {
+            const dataUrl = canvas.toDataURL('image/png');
+            navigator.clipboard.writeText(dataUrl).then(() => {
+                alert('Data URL copied to clipboard!');
+            });
+        });
+
+        // Generate initial symbol
+        generate();
+    </script>
+</body>
+</html>
