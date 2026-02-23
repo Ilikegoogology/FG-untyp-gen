@@ -177,6 +177,45 @@
             color: white;
             border-color: #667eea;
         }
+
+        .color-mode-buttons {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .color-mode-btn {
+            padding: 10px;
+            background: #e0e0e0;
+            border: 2px solid #999;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .color-mode-btn:hover {
+            border-color: #667eea;
+        }
+
+        .color-mode-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .color-mode-btn.black-mode {
+            background: black;
+            color: white;
+            border-color: black;
+        }
+
+        .color-mode-btn.white-mode {
+            background: white;
+            color: black;
+            border-color: black;
+        }
     </style>
 </head>
 <body>
@@ -203,14 +242,12 @@
                 </select>
             </div>
 
-            <div class="control-group">
-                <label for="colorMode">Color Mode:</label>
-                <select id="colorMode">
-                    <option value="blackwhite">Black & White</option>
-                    <option value="grayscale">Grayscale</option>
-                    <option value="color">Random Color</option>
-                    <option value="gradient">Gradient</option>
-                </select>
+            <label style="margin-top: 10px;">Color Mode:</label>
+            <div class="color-mode-buttons">
+                <button class="color-mode-btn black-mode active" data-mode="black">Black</button>
+                <button class="color-mode-btn white-mode" data-mode="white">White</button>
+                <button class="color-mode-btn" data-mode="grayscale">Grayscale</button>
+                <button class="color-mode-btn" data-mode="color">Random Color</button>
             </div>
 
             <label style="margin-top: 10px;">Quick Presets:</label>
@@ -243,8 +280,19 @@
         const copyButton = document.getElementById('copyButton');
         const pixelAmountInput = document.getElementById('pixelAmount');
         const blobModeSelect = document.getElementById('blobMode');
-        const colorModeSelect = document.getElementById('colorMode');
+        const colorModeButtons = document.querySelectorAll('.color-mode-btn');
         const presetButtons = document.querySelectorAll('.preset-btn');
+
+        let currentColorMode = 'black';
+
+        colorModeButtons.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                colorModeButtons.forEach(b => b.classList.remove('active'));
+                e.target.classList.add('active');
+                currentColorMode = e.target.dataset.mode;
+                generate();
+            });
+        });
 
         presetButtons.forEach(btn => {
             btn.addEventListener('click', (e) => {
@@ -257,17 +305,15 @@
 
         function getRandomColor(mode) {
             switch(mode) {
-                case 'blackwhite':
-                    return Math.random() > 0.5 ? 'black' : 'white';
+                case 'black':
+                    return 'black';
+                case 'white':
+                    return 'white';
                 case 'grayscale':
                     const gray = Math.floor(Math.random() * 256);
                     return `rgb(${gray}, ${gray}, ${gray})`;
                 case 'color':
                     return `hsl(${Math.random() * 360}, 70%, 60%)`;
-                case 'gradient':
-                    const hue = Math.random() * 360;
-                    const lightness = Math.random() * 50 + 25;
-                    return `hsl(${hue}, 100%, ${lightness}%)`;
                 default:
                     return 'black';
             }
@@ -279,7 +325,7 @@
                 const y = Math.random() * canvas.height;
                 const size = Math.random() * 15 + 2;
                 ctx.fillStyle = getRandomColor(colorMode);
-                ctx.globalAlpha = Math.random() * 0.8 + 0.2;
+                ctx.globalAlpha = 1;
                 ctx.beginPath();
                 ctx.arc(x, y, size, 0, Math.PI * 2);
                 ctx.fill();
@@ -300,7 +346,7 @@
                     const y = centerY + Math.sin(angle) * distance;
                     const size = Math.random() * 10 + 1;
                     ctx.fillStyle = getRandomColor(colorMode);
-                    ctx.globalAlpha = Math.random() * 0.7 + 0.3;
+                    ctx.globalAlpha = 1;
                     ctx.beginPath();
                     ctx.arc(x, y, size, 0, Math.PI * 2);
                     ctx.fill();
@@ -324,13 +370,13 @@
                 const x = cellX * cellSize + cellSize / 2;
                 const y = cellY * cellSize + cellSize / 2;
                 ctx.fillStyle = getRandomColor(colorMode);
-                ctx.globalAlpha = Math.random() * 0.6 + 0.4;
+                ctx.globalAlpha = 1;
                 ctx.fillRect(cellX * cellSize + 2, cellY * cellSize + 2, cellSize - 4, cellSize - 4);
             });
         }
 
         function generateOrganic(count, colorMode) {
-            ctx.globalAlpha = 0.6;
+            ctx.globalAlpha = 1;
             for (let i = 0; i < count; i++) {
                 const x = Math.random() * canvas.width;
                 const y = Math.random() * canvas.height;
@@ -343,26 +389,25 @@
         }
 
         function generate() {
-            ctx.fillStyle = 'white';
+            ctx.fillStyle = currentColorMode === 'white' ? 'black' : 'white';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
             ctx.globalAlpha = 1;
 
             const pixelAmount = parseInt(pixelAmountInput.value);
             const blobMode = blobModeSelect.value;
-            const colorMode = colorModeSelect.value;
 
             switch(blobMode) {
                 case 'random':
-                    generateRandomScattered(pixelAmount, colorMode);
+                    generateRandomScattered(pixelAmount, currentColorMode);
                     break;
                 case 'cluster':
-                    generateClustered(pixelAmount, colorMode);
+                    generateClustered(pixelAmount, currentColorMode);
                     break;
                 case 'cellular':
-                    generateCellular(pixelAmount, colorMode);
+                    generateCellular(pixelAmount, currentColorMode);
                     break;
                 case 'perlin':
-                    generateOrganic(pixelAmount, colorMode);
+                    generateOrganic(pixelAmount, currentColorMode);
                     break;
             }
         }
@@ -387,4 +432,4 @@
         generate();
     </script>
 </body>
-</html>
+    </html>
